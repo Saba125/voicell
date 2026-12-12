@@ -1,0 +1,54 @@
+import Image from "next/image";
+import { Product } from "@/types/shop";
+
+const formatPrice = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
+
+export default function ProductCard({
+  product,
+  phone,
+}: {
+  product: Product;
+  phone: string;
+}) {
+  return (
+    <article className="flex flex-col overflow-hidden rounded-[20px] border border-line bg-card">
+      <div className="relative aspect-square bg-soft">
+        {product.img ? (
+          <Image
+            src={product.img}
+            alt={product.name}
+            fill
+            unoptimized
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center text-muted">
+            ფოტო არ არის
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-3 p-4 sm:p-[18px]">
+        <h3 className="text-lg font-bold">{product.name}</h3>
+
+        <p className="flex-1 text-[15px] leading-relaxed text-muted">
+          {product.desc}
+        </p>
+
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <span className="font-serif text-2xl font-bold">
+            {formatPrice(product.price)} ₾
+          </span>
+
+          <a
+            href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+            className="rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-bg transition hover:opacity-85"
+          >
+            შეკვეთა ზარით
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}

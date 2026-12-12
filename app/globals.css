@@ -1,26 +1,65 @@
 @import "tailwindcss";
 
+/* Light is the default */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --ink: #14181f;
+  --muted: #6a7280;
+  --line: #e4e7ec;
+  --acc: #1f4fd8;
+  --acc-ink: #ffffff;
+  --soft: #eef1f6;
+  --ok: #12805c;
+  --bad: #d1344b;
+  color-scheme: light dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
+/* Dark follows the device setting */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #0f1218;
+    --card: #181c25;
+    --ink: #eef1f6;
+    --muted: #9aa3b2;
+    --line: #272d3a;
+    --acc: #7b9bff;
+    --acc-ink: #0b1020;
+    --soft: #202634;
+    --ok: #4fd1a1;
+    --bad: #ff6b82;
   }
 }
 
+/* Makes the colors and fonts usable as classes */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-acc: var(--acc);
+  --color-acc-ink: var(--acc-ink);
+  --color-soft: var(--soft);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-noto-sans), system-ui, sans-serif;
+  --font-serif: var(--font-noto-serif), Georgia, serif;
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100%;
+}
+
+/* Background: flat color with a very soft blue glow at the top */
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(
+    900px 380px at 50% -120px,
+    color-mix(in srgb, var(--acc) 9%, transparent),
+    transparent
+  );
+  background-repeat: no-repeat;
+  color: var(--ink);
 }
