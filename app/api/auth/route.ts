@@ -6,7 +6,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json()
   const checkUser = await prisma.user.findFirst({
     where: {
-      pin: body.pin,
+      pin: Number(body.pin),
     },
   })
   if (!checkUser) {

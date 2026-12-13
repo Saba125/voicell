@@ -1,22 +1,16 @@
 "use client";
 
+import { useSignIn } from "@/hooks/use-auth";
 import { useState } from "react";
 
 export default function ShopFooter({ name }: { name: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
-
+  const {mutate: auth} = useSignIn()  
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-
-    if (pin === "1234") {
-      setIsOpen(false);
-      setPin("");
-      setError("");
-    } else {
-      setError("PIN კოდი არასწორია.");
-    }
+    auth({pin})
   }
 
   return (
