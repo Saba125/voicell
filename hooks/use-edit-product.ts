@@ -16,7 +16,6 @@ export const useEditProduct = () => {
                 queryKey: queryKeys.products.all
             });
 
-            toast.success("შესრულებულია!");
         },
         onError: () => {
             toast.error("რაღაც არასწორად წავიდა...სცადეთ მოგვიანებით");

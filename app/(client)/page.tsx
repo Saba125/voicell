@@ -13,7 +13,6 @@ export default function Home() {
   const shop = shopData;
   const { data, isLoading, isError } = useGetProducts();
 
-  // API can return price as string and imageAlt as null, so normalize to the Product type
   const products: Product[] = (data ?? []).map((p: Product) => ({
     id: p.id,
     name: p.name,

@@ -134,7 +134,7 @@ export default function AdminPage() {
     if (!deletingProduct) return
 
     deleteProduct({id: deletingProduct.id})
-    closeModal()
+    setDeletingProduct(null)
   }
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
