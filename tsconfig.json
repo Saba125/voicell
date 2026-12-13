@@ -29,6 +29,6 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts"
-  ],
+, "app/api/product/edit/route.s"  ],
   "exclude": ["node_modules"]
 }

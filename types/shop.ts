@@ -1,9 +1,10 @@
 export type Product = {
-  id: number;
+  id: string;
   name: string;
-  desc: string;
+  description: string;
   price: number;
-  img: string;
+  imageUrl: string;
+  imageAlt:string
 };
 
 export type Shop = {

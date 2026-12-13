@@ -13,9 +13,9 @@ export default function ProductCard({
   return (
     <article className="flex flex-col overflow-hidden rounded-[20px] border border-line bg-card">
       <div className="relative aspect-square bg-soft">
-        {product.img ? (
+        {product.imageUrl ? (
           <Image
-            src={product.img}
+            src={product.imageUrl}
             alt={product.name}
             fill
             unoptimized
@@ -33,7 +33,7 @@ export default function ProductCard({
         <h3 className="text-lg font-bold">{product.name}</h3>
 
         <p className="flex-1 text-[15px] leading-relaxed text-muted">
-          {product.desc}
+          {product.description}
         </p>
 
         <div className="mt-2 flex items-center justify-between gap-3">

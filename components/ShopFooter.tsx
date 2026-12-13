@@ -1,16 +1,46 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { useSignIn } from "@/hooks/use-auth";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function ShopFooter({ name }: { name: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
-  const {mutate: auth} = useSignIn()  
+  const { mutate: auth, isPending } = useSignIn();
+    const router = useRouter()
+  function closeModal() {
+    if (isPending) return;
+    setIsOpen(false);
+  }
+
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    auth({pin})
+
+    if (isPending) return;
+
+    if (!pin.trim()) {
+      setError("გთხოვთ შეიყვანოთ PIN კოდი");
+      return;
+    }
+
+    auth(
+      { pin },
+      {
+        onSuccess: () => {
+          setPin("");
+          setError("");
+          setIsOpen(false);
+            router.push("/admin");
+
+        },
+        onError: () => {
+          setError("PIN კოდი არასწორია");
+        },
+      }
+    );
   }
 
   return (
@@ -35,7 +65,7 @@ export default function ShopFooter({ name }: { name: string }) {
       {isOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-5 backdrop-blur-sm"
-          onClick={() => setIsOpen(false)}
+          onClick={closeModal}
         >
           <div
             role="dialog"
@@ -58,13 +88,14 @@ export default function ShopFooter({ name }: { name: string }) {
                 inputMode="numeric"
                 maxLength={8}
                 autoFocus
+                disabled={isPending}
                 value={pin}
                 onChange={(e) => {
                   setPin(e.target.value);
                   setError("");
                 }}
                 placeholder="PIN კოდი"
-                className="mt-5 w-full rounded-xl border border-line bg-bg px-4 py-3 text-ink outline-none focus:border-acc"
+                className="mt-5 w-full rounded-xl border border-line bg-bg px-4 py-3 text-ink outline-none focus:border-acc disabled:opacity-50"
               />
 
               <p className="mt-2 min-h-5 text-sm text-bad">{error}</p>
@@ -72,17 +103,20 @@ export default function ShopFooter({ name }: { name: string }) {
               <div className="mt-4 flex justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsOpen(false)}
-                  className="rounded-full border border-line px-5 py-2.5 text-sm text-ink hover:bg-soft"
+                  onClick={closeModal}
+                  disabled={isPending}
+                  className="rounded-full border border-line px-5 py-2.5 text-sm text-ink hover:bg-soft disabled:opacity-50"
                 >
                   გაუქმება
                 </button>
 
                 <button
                   type="submit"
-                  className="rounded-full bg-acc px-5 py-2.5 text-sm font-bold text-acc-ink hover:opacity-90"
+                  disabled={isPending}
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-acc px-5 py-2.5 text-sm font-bold text-acc-ink hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  შესვლა
+                  {isPending && <Loader2 size={16} className="animate-spin" />}
+                  {isPending ? "მიმდინარეობს..." : "შესვლა"}
                 </button>
               </div>
             </form>

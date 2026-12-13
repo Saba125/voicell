@@ -1,125 +1,204 @@
+"use client"
 
-"use client";
-
-import { useEffect, useState } from "react";
-import { ImagePlus, X, Pencil, Plus, Package } from "lucide-react";
+import { useEffect, useState } from "react"
+import { ImagePlus, X, Pencil, Plus, Package, Loader2, Trash2 } from "lucide-react"
+import toast from "react-hot-toast"
+import { useAddProduct } from "@/hooks/use-add-product"
+import { useGetProducts } from "@/hooks/use-get-products"
+import { useEditProduct } from "@/hooks/use-edit-product"
+import Link from "next/link"
+import { useDeleteProduct } from "@/hooks/use-delete-product"
 
 type Product = {
-  id: number;
-  name: string;
-  desc: string;
-  price: number;
-  img: string;
-};
+  id: string
+  name: string
+  description: string
+  price: string | number
+  imageUrl: string
+  imageAlt: string | null
+  createdAt?: string
+  updatedAt?: string
+}
+
+type ProductForm = {
+  name: string
+  desc: string
+  price: string
+}
 
 export default function AdminPage() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const { mutate: addProduct, isPending: isAdding } = useAddProduct()
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const { data: productData, isLoading, isError } = useGetProducts()
 
-  const [form, setForm] = useState({
+  const products: Product[] = productData ?? []
+
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null)
+
+  // Edit mutation - product ID is passed when calling mutate
+  const { mutate: editProduct, isPending: isEditing } = useEditProduct()
+
+  // Delete mutation
+  const { mutate: deleteProduct, isPending: isDeleting } = useDeleteProduct()
+  const [deletingProduct, setDeletingProduct] = useState<Product | null>(null)
+
+  const isSubmitting = isAdding || isEditing
+
+  const [form, setForm] = useState<ProductForm>({
     name: "",
     desc: "",
     price: "",
-  });
+  })
 
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState("")
 
   const inputClass =
-    "w-full rounded-xl border border-line bg-card px-4 py-3 text-sm outline-none transition placeholder:text-gray-400 focus:border-acc";
+    "w-full rounded-xl border border-line bg-card px-4 py-3 text-sm outline-none transition placeholder:text-gray-400 focus:border-acc"
 
-  // Clean up temporary image previews
   useEffect(() => {
     return () => {
       if (imagePreview.startsWith("blob:")) {
-        URL.revokeObjectURL(imagePreview);
+        URL.revokeObjectURL(imagePreview)
       }
-    };
-  }, [imagePreview]);
+    }
+  }, [imagePreview])
 
-  // Open add modal
+  const closeModal = () => {
+    setIsModalOpen(false)
+    setEditingProduct(null)
+    setImageFile(null)
+    setImagePreview("")
+  }
+
   const openAddModal = () => {
-    setEditingProduct(null);
+    setEditingProduct(null)
+
     setForm({
       name: "",
       desc: "",
       price: "",
-    });
-    setImageFile(null);
-    setImagePreview("");
-    setIsModalOpen(true);
-  };
+    })
 
-  // Open edit modal
+    setImageFile(null)
+    setImagePreview("")
+    setIsModalOpen(true)
+  }
+
   const openEditModal = (product: Product) => {
-    setEditingProduct(product);
+    setEditingProduct(product)
 
     setForm({
       name: product.name,
-      desc: product.desc,
+      desc: product.description,
       price: String(product.price),
-    });
+    })
 
-    setImageFile(null);
-    setImagePreview(product.img);
+    setImageFile(null)
+    setImagePreview(product.imageUrl)
+    setIsModalOpen(true)
+  }
 
-    setIsModalOpen(true);
-  };
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
 
-  // Handle image selection
-  const handleImageChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = e.target.files?.[0];
+    if (!file) return
 
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      toast.error("გთხოვთ აირჩიოთ PNG, JPG ან WEBP სურათი")
+      e.target.value = ""
+      return
+    }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("სურათის მაქსიმალური ზომაა 5MB");
-      e.target.value = "";
-      return;
+      toast.error("სურათის მაქსიმალური ზომაა 5MB")
+      e.target.value = ""
+      return
     }
 
-    const preview = URL.createObjectURL(file);
+    const preview = URL.createObjectURL(file)
 
-    setImageFile(file);
-    setImagePreview(preview);
+    setImageFile(file)
+    setImagePreview(preview)
 
-    e.target.value = "";
-  };
+    e.target.value = ""
+  }
 
-  // Remove selected image
   const removeImage = () => {
-    setImageFile(null);
-    setImagePreview("");
-  };
+    setImageFile(null)
+    setImagePreview("")
+  }
 
-  // Save product
-  const handleSave = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const confirmDelete = () => {
+    if (!deletingProduct) return
 
-    const product: Product = {
-      id: editingProduct?.id ?? Date.now(),
-      name: form.name.trim(),
-      desc: form.desc.trim(),
-      price: Number(form.price),
-      img: imagePreview,
-    };
+    deleteProduct({id: deletingProduct.id})
+    closeModal()
+  }
 
-    if (editingProduct) {
-      setProducts((prev) =>
-        prev.map((p) => (p.id === product.id ? product : p))
-      );
-    } else {
-      setProducts((prev) => [...prev, product]);
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+
+    if (isSubmitting) return
+
+    if (!editingProduct && !imageFile) {
+      toast.error("გთხოვთ ატვირთოთ პროდუქტის სურათი")
+      return
     }
 
-    setIsModalOpen(false);
-  };
+    const price = Number(form.price)
+
+    if (!Number.isFinite(price) || price < 0 || !form.price.trim()) {
+      toast.error("გთხოვთ მიუთითოთ სწორი ფასი")
+      return
+    }
+
+    if (!form.name.trim() || !form.desc.trim()) {
+      toast.error("გთხოვთ შეავსოთ ყველა ველი")
+      return
+    }
+
+    const formData = new FormData()
+
+    formData.append("name", form.name.trim())
+    formData.append("desc", form.desc.trim())
+    formData.append("price", String(price))
+
+    if (imageFile) {
+      formData.append("image", imageFile)
+    }
+    if (editingProduct) {
+      formData.append("id", editingProduct.id)
+    }
+
+    // EDIT PRODUCT
+    if (editingProduct) {
+      editProduct(formData, {
+        onSuccess: () => {
+          toast.success("პროდუქტი წარმატებით განახლდა")
+          closeModal()
+        },
+        onError: (error) => {
+          console.error(error)
+          toast.error("პროდუქტის განახლება ვერ მოხერხდა")
+        },
+      })
+
+      return
+    }
+
+    // ADD PRODUCT
+    addProduct(formData, {
+      onSuccess: () => {
+        closeModal()
+      },
+      onError: (error) => {
+        console.error(error)
+        toast.error("პროდუქტის დამატება ვერ მოხერხდა")
+      },
+    })
+  }
 
   return (
     <div className="min-h-screen pb-20 sm:pb-0">
@@ -128,21 +207,19 @@ export default function AdminPage() {
         {/* Header */}
         <header className="flex flex-wrap items-center justify-between gap-4 py-9">
           <div>
-            <p className="mb-1 text-sm text-gray-500">
-              ადმინისტრირება
-            </p>
+            <p className="mb-1 text-sm text-gray-500">ადმინისტრირება</p>
 
             <h1 className="font-serif text-2xl font-bold sm:text-3xl">
               მართვის პანელი
             </h1>
           </div>
 
-          <a
+          <Link
             href="/"
             className="rounded-full border border-line bg-card px-4 py-2 text-sm font-medium transition hover:opacity-70"
           >
             მაღაზიაზე დაბრუნება
-          </a>
+          </Link>
         </header>
 
         {/* Statistics */}
@@ -165,13 +242,8 @@ export default function AdminPage() {
               key={item.label}
               className="rounded-2xl border border-line bg-card p-5"
             >
-              <p className="mb-3 text-sm text-gray-500">
-                {item.label}
-              </p>
-
-              <p className="text-2xl font-bold">
-                {item.value}
-              </p>
+              <p className="mb-3 text-sm text-gray-500">{item.label}</p>
+              <p className="text-2xl font-bold">{item.value}</p>
             </div>
           ))}
         </section>
@@ -180,9 +252,7 @@ export default function AdminPage() {
         <section className="py-5">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-serif text-2xl font-bold">
-                პროდუქცია
-              </h2>
+              <h2 className="font-serif text-2xl font-bold">პროდუქცია</h2>
 
               <p className="mt-1 text-sm text-gray-500">
                 მართეთ მაღაზიაში განთავსებული პროდუქტები
@@ -199,32 +269,55 @@ export default function AdminPage() {
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-line bg-card">
-            {products.length === 0 ? (
+
+            {/* Loading */}
+            {isLoading ? (
+              <div className="flex flex-col items-center justify-center px-5 py-16 text-center">
+                <Loader2 size={28} className="mb-4 animate-spin text-acc" />
+                <h3 className="font-semibold">პროდუქტები იტვირთება...</h3>
+                <p className="mt-2 text-sm text-gray-500">გთხოვთ დაელოდოთ</p>
+              </div>
+            ) : isError ? (
+              /* Error */
+              <div className="flex flex-col items-center justify-center px-5 py-16 text-center">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10 text-red-500">
+                  <X size={23} />
+                </div>
+
+                <h3 className="font-semibold">
+                  პროდუქტების ჩატვირთვა ვერ მოხერხდა
+                </h3>
+
+                <p className="mt-2 text-sm text-gray-500">
+                  დაფიქსირდა შეცდომა. სცადეთ მოგვიანებით.
+                </p>
+              </div>
+            ) : products.length === 0 ? (
+              /* Empty */
               <div className="flex flex-col items-center justify-center px-5 py-16 text-center">
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-acc/10 text-acc">
                   <Package size={23} />
                 </div>
 
-                <h3 className="font-semibold">
-                  პროდუქტები ჯერ არ არის
-                </h3>
+                <h3 className="font-semibold">პროდუქტები ჯერ არ არის</h3>
 
                 <p className="mt-2 max-w-sm text-sm text-gray-500">
-                  დაამატეთ პირველი პროდუქტი და ის ავტომატურად გამოჩნდება
-                  თქვენს მაღაზიაში.
+                  დაამატეთ პირველი პროდუქტი და ის ავტომატურად გამოჩნდება თქვენს
+                  მაღაზიაში.
                 </p>
               </div>
             ) : (
+              /* Product List */
               <div className="divide-y divide-line">
                 {products.map((product) => (
                   <div
                     key={product.id}
                     className="flex items-center gap-4 p-4 transition hover:bg-black/[0.015]"
                   >
-                    {product.img ? (
+                    {product.imageUrl ? (
                       <img
-                        src={product.img}
-                        alt={product.name}
+                        src={product.imageUrl}
+                        alt={product.imageAlt || product.name}
                         className="h-16 w-16 shrink-0 rounded-xl border border-line object-cover"
                       />
                     ) : (
@@ -239,23 +332,32 @@ export default function AdminPage() {
                       </h3>
 
                       <p className="mt-1 truncate text-xs text-gray-500">
-                        {product.desc}
+                        {product.description}
                       </p>
 
                       <p className="mt-1 text-sm font-bold">
-                        {product.price.toFixed(2)} ₾
+                        {Number(product.price).toFixed(2)} ₾
                       </p>
                     </div>
 
-                    <button
-                      onClick={() => openEditModal(product)}
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line px-4 py-2 text-xs font-semibold transition hover:bg-gray-50"
-                    >
-                      <Pencil size={13} />
-                      <span className="hidden sm:inline">
-                        რედაქტირება
-                      </span>
-                    </button>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        onClick={() => openEditModal(product)}
+                        className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-xs font-semibold transition hover:border-acc hover:bg-acc/10 hover:text-acc"
+                      >
+                        <Pencil size={13} />
+                        <span className="hidden sm:inline">რედაქტირება</span>
+                      </button>
+
+                      <button
+                        onClick={() => setDeletingProduct(product)}
+                        aria-label="წაშლა"
+                        className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-xs font-semibold text-red-500 transition hover:border-red-500 hover:bg-red-500/10"
+                      >
+                        <Trash2 size={13} />
+                        <span className="hidden sm:inline">წაშლა</span>
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -274,8 +376,8 @@ export default function AdminPage() {
         <div
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 px-4 py-6 backdrop-blur-[2px]"
           onMouseDown={(e) => {
-            if (e.target === e.currentTarget) {
-              setIsModalOpen(false);
+            if (e.target === e.currentTarget && !isSubmitting) {
+              closeModal()
             }
           }}
         >
@@ -285,9 +387,7 @@ export default function AdminPage() {
             <div className="mb-7 flex items-start justify-between">
               <div>
                 <h2 className="font-serif text-2xl font-bold">
-                  {editingProduct
-                    ? "პროდუქტის რედაქტირება"
-                    : "ახალი პროდუქტი"}
+                  {editingProduct ? "პროდუქტის რედაქტირება" : "ახალი პროდუქტი"}
                 </h2>
 
                 <p className="mt-1 text-sm text-gray-500">
@@ -297,15 +397,16 @@ export default function AdminPage() {
 
               <button
                 type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-gray-500 transition hover:bg-gray-100"
+                onClick={closeModal}
+                disabled={isSubmitting}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-gray-500 transition hover:border-acc hover:bg-acc/10 hover:text-acc disabled:opacity-50"
               >
                 <X size={17} />
               </button>
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSave} className="space-y-5">
+            <form onSubmit={onSubmit} className="space-y-5">
 
               {/* Name */}
               <div>
@@ -317,9 +418,7 @@ export default function AdminPage() {
                   required
                   maxLength={100}
                   value={form.name}
-                  onChange={(e) =>
-                    setForm({ ...form, name: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="მაგ. პროდუქტის სახელი"
                   className={inputClass}
                 />
@@ -336,9 +435,7 @@ export default function AdminPage() {
                   maxLength={1000}
                   rows={3}
                   value={form.desc}
-                  onChange={(e) =>
-                    setForm({ ...form, desc: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, desc: e.target.value })}
                   placeholder="პროდუქტის აღწერა..."
                   className={`${inputClass} resize-none`}
                 />
@@ -356,9 +453,7 @@ export default function AdminPage() {
                   min="0"
                   step="0.01"
                   value={form.price}
-                  onChange={(e) =>
-                    setForm({ ...form, price: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, price: e.target.value })}
                   placeholder="0.00"
                   className={inputClass}
                 />
@@ -381,8 +476,9 @@ export default function AdminPage() {
                     <button
                       type="button"
                       onClick={removeImage}
+                      disabled={isSubmitting}
                       aria-label="სურათის წაშლა"
-                      className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-black/60 text-white transition hover:bg-red-600"
+                      className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-black/60 text-white transition hover:bg-red-600 disabled:opacity-50"
                     >
                       <X size={16} />
                     </button>
@@ -416,6 +512,7 @@ export default function AdminPage() {
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
                   onChange={handleImageChange}
+                  disabled={isSubmitting}
                   className="sr-only"
                 />
 
@@ -430,24 +527,75 @@ export default function AdminPage() {
               <div className="flex gap-3 pt-3">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="flex-1 rounded-full border border-line px-5 py-3 text-sm font-semibold transition hover:bg-gray-50"
+                  onClick={closeModal}
+                  disabled={isSubmitting}
+                  className="flex-1 rounded-full border border-line px-5 py-3 text-sm font-semibold transition hover:border-acc hover:bg-acc/10 disabled:opacity-50"
                 >
                   გაუქმება
                 </button>
 
                 <button
                   type="submit"
-                  disabled={!imagePreview}
-                  className="flex-1 rounded-full bg-acc px-5 py-3 text-sm font-bold text-acc-ink transition hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={isSubmitting || (!editingProduct && !imageFile)}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-acc px-5 py-3 text-sm font-bold text-acc-ink transition hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {editingProduct ? "შენახვა" : "დამატება"}
+                  {isSubmitting && (
+                    <Loader2 size={16} className="animate-spin" />
+                  )}
+
+                  {isSubmitting
+                    ? "იტვირთება..."
+                    : editingProduct
+                      ? "შენახვა"
+                      : "დამატება"}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
+      {/* Delete Confirm Dialog */}
+      {deletingProduct && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-[2px]"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !isDeleting) {
+              setDeletingProduct(null)
+            }
+          }}
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-line bg-card p-6 shadow-xl">
+            <h2 className="font-serif text-xl font-bold">პროდუქტის წაშლა</h2>
+
+            <p className="mt-2 text-sm text-gray-500">
+              დარწმუნებული ხართ, რომ გსურთ „{deletingProduct.name}“-ის წაშლა? ეს
+              მოქმედება შეუქცევადია.
+            </p>
+
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setDeletingProduct(null)}
+                disabled={isDeleting}
+                className="flex-1 rounded-full border border-line px-5 py-3 text-sm font-semibold transition hover:border-acc hover:bg-acc/10 disabled:opacity-50"
+              >
+                გაუქმება
+              </button>
+
+              <button
+                type="button"
+                onClick={confirmDelete}
+                disabled={isDeleting}
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-700 active:scale-95 disabled:opacity-50"
+              >
+                {isDeleting && <Loader2 size={16} className="animate-spin" />}
+                წაშლა
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
-  );
+  )
 }
