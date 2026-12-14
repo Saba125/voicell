@@ -4,13 +4,17 @@ import { Loader2 } from "lucide-react";
 import { useSignIn } from "@/hooks/use-auth";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import Editable from "@/components/Editable";
 
-export default function ShopFooter({ name }: { name: string }) {
+export default function ShopFooter() {
   const [isOpen, setIsOpen] = useState(false);
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const { mutate: auth, isPending } = useSignIn();
-    const router = useRouter()
+  const router = useRouter();
+  const qc = useQueryClient();
+
   function closeModal() {
     if (isPending) return;
     setIsOpen(false);
@@ -30,11 +34,11 @@ export default function ShopFooter({ name }: { name: string }) {
       { pin },
       {
         onSuccess: () => {
+          qc.invalidateQueries({ queryKey: ["admin-me"] });
           setPin("");
           setError("");
           setIsOpen(false);
-            router.push("/admin");
-
+          router.push("/admin");
         },
         onError: () => {
           setError("PIN კოდი არასწორია");
@@ -47,7 +51,9 @@ export default function ShopFooter({ name }: { name: string }) {
     <>
       <footer className="pt-5 pb-24 text-sm text-muted sm:pb-10">
         <div className="mx-auto flex max-w-[1100px] flex-wrap justify-between gap-3 px-5">
-          <span>© {name} · ვებსაიტი შექმნილია JEWEB-ის მიერ</span>
+          <span>
+            © <Editable k="store.name" /> · ვებსაიტი შექმნილია JEWEB-ის მიერ
+          </span>
 
           <button
             onClick={() => {

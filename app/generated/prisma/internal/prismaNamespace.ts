@@ -398,7 +398,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   User: 'User',
-  Product: 'Product'
+  Product: 'Product',
+  SiteText: 'SiteText'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -414,7 +415,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "product"
+    modelProps: "user" | "product" | "siteText"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -566,6 +567,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SiteText: {
+      payload: Prisma.$SiteTextPayload<ExtArgs>
+      fields: Prisma.SiteTextFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SiteTextFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteTextPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SiteTextFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteTextPayload>
+        }
+        findFirst: {
+          args: Prisma.SiteTextFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteTextPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SiteTextFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteTextPayload>
+        }
+        findMany: {
+          args: Prisma.SiteTextFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteTextPayload>[]
+        }
+        create: {
+          args: Prisma.SiteTextCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteTextPayload>
+        }
+        createMany: {
+          args: Prisma.SiteTextCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SiteTextCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteTextPayload>[]
+        }
+        delete: {
+          args: Prisma.SiteTextDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteTextPayload>
+        }
+        update: {
+          args: Prisma.SiteTextUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteTextPayload>
+        }
+        deleteMany: {
+          args: Prisma.SiteTextDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SiteTextUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SiteTextUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteTextPayload>[]
+        }
+        upsert: {
+          args: Prisma.SiteTextUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SiteTextPayload>
+        }
+        aggregate: {
+          args: Prisma.SiteTextAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSiteText>
+        }
+        groupBy: {
+          args: Prisma.SiteTextGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SiteTextGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SiteTextCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SiteTextCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -628,6 +703,15 @@ export const ProductScalarFieldEnum = {
 } as const
 
 export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
+
+
+export const SiteTextScalarFieldEnum = {
+  key: 'key',
+  value: 'value',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SiteTextScalarFieldEnum = (typeof SiteTextScalarFieldEnum)[keyof typeof SiteTextScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -882,6 +966,7 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   product?: Prisma.ProductOmit
+  siteText?: Prisma.SiteTextOmit
 }
 
 /* Types for Logging */

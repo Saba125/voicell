@@ -1,15 +1,15 @@
+"use client";
+
 import Image from "next/image";
+import Editable from "@/components/Editable";
+import { useText } from "@/hooks/use-texts";
 import { Product } from "@/types/shop";
 
 const formatPrice = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 
-export default function ProductCard({
-  product,
-  phone,
-}: {
-  product: Product;
-  phone: string;
-}) {
+export default function ProductCard({ product }: { product: Product }) {
+  const phone = useText("store.phone");
+
   return (
     <article className="flex flex-col overflow-hidden rounded-[20px] border border-line bg-card">
       <div className="relative aspect-square bg-soft">
@@ -24,7 +24,7 @@ export default function ProductCard({
           />
         ) : (
           <div className="flex h-full items-center justify-center text-muted">
-            ფოტო არ არის
+            <Editable k="product.noPhoto" />
           </div>
         )}
       </div>
@@ -45,7 +45,7 @@ export default function ProductCard({
             href={`tel:${phone.replace(/[^\d+]/g, "")}`}
             className="rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-bg transition hover:opacity-85"
           >
-            შეკვეთა ზარით
+            <Editable k="product.orderButton" />
           </a>
         </div>
       </div>

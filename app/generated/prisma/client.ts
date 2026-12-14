@@ -51,3 +51,8 @@ export type User = Prisma.UserModel
  * 
  */
 export type Product = Prisma.ProductModel
+/**
+ * Model SiteText
+ * 
+ */
+export type SiteText = Prisma.SiteTextModel
