@@ -24,7 +24,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen pb-20 sm:pb-0">
-      <ShopHeader shop={shop} />
+      <ShopHeader />
 
       <main className="mx-auto max-w-[1100px] px-5">
         <section className="py-9">
@@ -62,17 +62,16 @@ export default function Home() {
                 <ProductCard
                   key={product.id}
                   product={product}
-                  phone={shop.phone}
                 />
               ))}
             </div>
           )}
         </section>
 
-        <ShopInfo shop={shop} />
+        <ShopInfo  />
       </main>
 
-      <ShopFooter name={shop.name} />
+      <ShopFooter  />
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card p-3 sm:hidden">
         <a
