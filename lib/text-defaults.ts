@@ -18,6 +18,9 @@ export const TEXT_DEFAULTS = {
   "contact.hours": "ყოველდღე 10:00 - 19:00",
   "mobile.callButton": "დარეკვა:",
   "product.noPhoto": "ფოტო არ არის",
+  "store.email": "info@example.com",
+"contact.emailLabel": "ელფოსტა",
+"contact.whatsappNote": "ნომერზე შეგიძლიათ მოგვწეროთ WhatsApp-ზეც",
 } as const;
 
 export type TextKey = keyof typeof TEXT_DEFAULTS;
