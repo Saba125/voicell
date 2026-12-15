@@ -21,6 +21,7 @@ export const TEXT_DEFAULTS = {
   "store.email": "info@example.com",
 "contact.emailLabel": "ელფოსტა",
 "contact.whatsappNote": "ნომერზე შეგიძლიათ მოგვწეროთ WhatsApp-ზეც",
+
 } as const;
 
 export type TextKey = keyof typeof TEXT_DEFAULTS;
