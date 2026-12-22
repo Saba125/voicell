@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Editable from "@/components/Editable";
 import { useText } from "@/hooks/use-texts";
@@ -11,6 +11,25 @@ const formatPrice = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(
 export default function ProductCard({ product }: { product: Product }) {
   const phone = useText("store.phone");
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [zoomed, setZoomed] = useState(false);
+
+  const toggleZoom = (e: React.MouseEvent<HTMLDivElement>) => {
+    const box = e.currentTarget;
+    const rect = box.getBoundingClientRect();
+    // where the user tapped, from 0 to 1
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+
+    setZoomed(!zoomed);
+
+    if (!zoomed) {
+      // wait for the larger size to render, then center on the tapped point
+      requestAnimationFrame(() => {
+        box.scrollLeft = x * box.scrollWidth - box.clientWidth / 2;
+        box.scrollTop = y * box.scrollHeight - box.clientHeight / 2;
+      });
+    }
+  };
 
   const priceAndOrder = (
     <div className="mt-2 flex items-center justify-between gap-3">
@@ -68,40 +87,42 @@ export default function ProductCard({ product }: { product: Product }) {
         <dialog
           ref={dialogRef}
           aria-label={product.name}
-          // a click on the dimmed backdrop targets the dialog itself
-          onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-          className="m-auto max-h-[92dvh] w-[min(94vw,960px)] overflow-y-auto rounded-[20px] bg-card p-0 text-ink backdrop:bg-black/70"
+          onClose={() => setZoomed(false)}
+          // open:flex, because a plain "flex" would show the dialog while closed
+          className="m-0 h-dvh max-h-none w-screen max-w-none flex-col bg-black/95 p-0 open:flex"
         >
-          <div className="relative grid md:grid-cols-[3fr_2fr]">
-            {/* object-contain shows the whole photo, without cropping */}
-            <div className="relative h-[55dvh] bg-soft md:h-[80dvh]">
+          {/* tap to zoom in or out */}
+          <div
+            onClick={toggleZoom}
+            className={`min-h-0 flex-1 overflow-auto ${zoomed ? "cursor-zoom-out" : "cursor-zoom-in"}`}
+          >
+            <div className={`relative ${zoomed ? "h-[250%] w-[250%]" : "h-full w-full"}`}>
               <Image
                 src={product.imageUrl}
                 alt={product.name}
                 fill
                 unoptimized
-                sizes="(max-width: 768px) 94vw, 576px"
+                sizes="250vw"
                 className="object-contain"
               />
             </div>
+          </div>
 
-            <div className="flex flex-col justify-end gap-4 p-5 md:p-7">
-              <h2 className="text-2xl font-bold">{product.name}</h2>
-              <p className="whitespace-pre-line leading-relaxed text-muted">
-                {product.description}
-              </p>
+          <div className="bg-card px-4 pb-4 pt-3 text-ink">
+            <div className="mx-auto max-w-xl">
+              <h2 className="text-lg font-bold">{product.name}</h2>
               {priceAndOrder}
             </div>
-
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.close()}
-              aria-label="Close"
-              className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-full bg-ink text-xl text-bg"
-            >
-              ✕
-            </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            aria-label="Close"
+            className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-full bg-white text-xl text-black"
+          >
+            ✕
+          </button>
         </dialog>
       )}
     </article>
