@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ImagePlus, X, Pencil, Plus, Package, Loader2, Trash2 } from "lucide-react"
+import { ImagePlus, X, Pencil, Plus, Package, Loader2, Trash2, KeyRound } from "lucide-react"
+import { useChangePin } from "@/hooks/use-change-pin"
 import toast from "react-hot-toast"
 import { useAddProduct } from "@/hooks/use-add-product"
 import { useGetProducts } from "@/hooks/use-get-products"
@@ -42,6 +43,11 @@ export default function AdminPage() {
   // Delete mutation
   const { mutate: deleteProduct, isPending: isDeleting } = useDeleteProduct()
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null)
+
+  // Change PIN
+  const { mutate: changePin, isPending: isChangingPin } = useChangePin()
+  const [isPinModalOpen, setIsPinModalOpen] = useState(false)
+  const [pinForm, setPinForm] = useState({ existingPin: "", newPin: "" })
 
   const isSubmitting = isAdding || isEditing
 
@@ -137,6 +143,43 @@ export default function AdminPage() {
     setDeletingProduct(null)
   }
 
+  const closePinModal = () => {
+    if (isChangingPin) return
+    setIsPinModalOpen(false)
+    setPinForm({ existingPin: "", newPin: "" })
+  }
+
+  const onChangePin = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+
+    if (isChangingPin) return
+
+    const { existingPin, newPin } = pinForm
+
+    if (!/^\d+$/.test(existingPin) || !/^\d+$/.test(newPin)) {
+      toast.error("PIN უნდა შედგებოდეს მხოლოდ ციფრებისგან")
+      return
+    }
+
+    if (existingPin === newPin) {
+      toast.error("ახალი PIN უნდა განსხვავდებოდეს არსებულისგან")
+      return
+    }
+
+    changePin(
+      {
+        existingPin: Number(existingPin),
+        newPin: Number(newPin),
+      },
+      {
+        onSuccess: () => {
+          setIsPinModalOpen(false)
+          setPinForm({ existingPin: "", newPin: "" })
+        },
+      }
+    )
+  }
+
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
@@ -214,12 +257,22 @@ export default function AdminPage() {
             </h1>
           </div>
 
-          <Link
-            href="/"
-            className="rounded-full border border-line bg-card px-4 py-2 text-sm font-medium transition hover:opacity-70"
-          >
-            მაღაზიაზე დაბრუნება
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => setIsPinModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-2 text-sm font-medium transition hover:opacity-70"
+            >
+              <KeyRound size={15} />
+              PIN-ის შეცვლა
+            </button>
+
+            <Link
+              href="/"
+              className="rounded-full border border-line bg-card px-4 py-2 text-sm font-medium transition hover:opacity-70"
+            >
+              მაღაზიაზე დაბრუნება
+            </Link>
+          </div>
         </header>
 
         {/* Statistics */}
@@ -596,6 +649,106 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+
+      {/* Change PIN Modal */}
+      {isPinModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-[2px]"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closePinModal()
+          }}
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-line bg-card p-6 shadow-xl">
+            <div className="mb-6 flex items-start justify-between">
+              <div>
+                <h2 className="font-serif text-xl font-bold">PIN-ის შეცვლა</h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  შეიყვანეთ არსებული და ახალი PIN
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={closePinModal}
+                disabled={isChangingPin}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-gray-500 transition hover:border-acc hover:bg-acc/10 hover:text-acc disabled:opacity-50"
+              >
+                <X size={17} />
+              </button>
+            </div>
+
+            <form onSubmit={onChangePin} className="space-y-5">
+              <div>
+                <label className="mb-2 block text-sm font-medium">
+                  არსებული PIN
+                </label>
+                <input
+                  required
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="current-password"
+                  maxLength={12}
+                  value={pinForm.existingPin}
+                  onChange={(e) =>
+                    setPinForm({
+                      ...pinForm,
+                      existingPin: e.target.value.replace(/\D/g, ""),
+                    })
+                  }
+                  placeholder="••••"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-medium">
+                  ახალი PIN
+                </label>
+                <input
+                  required
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="new-password"
+                  maxLength={12}
+                  value={pinForm.newPin}
+                  onChange={(e) =>
+                    setPinForm({
+                      ...pinForm,
+                      newPin: e.target.value.replace(/\D/g, ""),
+                    })
+                  }
+                  placeholder="••••"
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={closePinModal}
+                  disabled={isChangingPin}
+                  className="flex-1 rounded-full border border-line px-5 py-3 text-sm font-semibold transition hover:border-acc hover:bg-acc/10 disabled:opacity-50"
+                >
+                  გაუქმება
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={
+                    isChangingPin || !pinForm.existingPin || !pinForm.newPin
+                  }
+                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-acc px-5 py-3 text-sm font-bold text-acc-ink transition hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isChangingPin && (
+                    <Loader2 size={16} className="animate-spin" />
+                  )}
+                  შენახვა
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
-}
+}       

@@ -52,7 +52,7 @@ export default function ShopFooter() {
       <footer className="pt-5 pb-24 text-sm text-muted sm:pb-10">
         <div className="mx-auto flex max-w-[1100px] flex-wrap justify-between gap-3 px-5">
           <span>
-            © <Editable k="store.name" /> · ვებსაიტი შექმნილია JEWEB-ის მიერ
+            © <Editable k="store.name" /> 
           </span>
 
           <button
